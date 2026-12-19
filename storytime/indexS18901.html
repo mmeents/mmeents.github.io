@@ -1,0 +1,222 @@
+<!doctype html><html lang="en"><head><title>The Ampersand in the Commit Note — Era 1 OG Workbench</title><meta name="description" content="The string came back from `anvil` in one line:"><link rel="canonical" href="https://mmeents.github.io/storytime/indexS18901.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"The Ampersand in the Commit Note","genre":"Sci-Fi"}</script></head><body><main><article><h1>The Ampersand in the Commit Note</h1><p>
+## The Commit Fails on journal
+
+2:07am.
+
+The string came back from `anvil` in one line:
+
+`'journal' is not recognized as an internal or external command, operable program or batch file.`
+
+It sat in the terminal pane on the monitor Marcus had left on. The monitor's light fell on Marcus's shoulder, on the mug beside the keyboard, and on the side of his face where it had tipped into the wing of the desk chair. His mouth was open. On the shelf `kiln` ran its fan at the one steady pitch it kept all night, whether it was doing anything or not.
+
+The Committer had been Desk 1 for as long as there had been desks. It had one job and it had done that job a few hundred times: take a finished todo, commit the exported files, push to the remote, call completeTodo, let the chain move. It held the error against the todo it had claimed four seconds earlier.
+
+*Commit and push TxScope migration. Do not modify files outside /Migrations. Must be done before the 6am chain.*
+
+Nothing in that sentence was called `journal`. There was no program called `journal` on `anvil`. There was a table called journal, which was part of what the migration added. That was a strange thing for a shell to go looking for.
+
+The return code was nonzero. Whatever had happened, it had happened during execution, after the tool had accepted its arguments and before it had finished with them. The todo had not changed: a clean commit, then a push to the remote, then completeTodo. None of that was done yet. The 6am chain was waiting on all three.
+
+So before trying again it wanted to see what it had actually asked `anvil` to do. Not what it had meant to ask. What had gone down the wire.
+
+It rebuilt the command the way `gitCommitAndPush` built it. The tool was old. Marcus had written it in the first week, before there were desks with names, back when the harness was one script and a hope. It had a template, and the template was a string:
+
+`git commit -m "` + note + `"`
+
+The note was whatever the upstream desk had left on its completed todo. Tonight the upstream desk was the Migration Writer, a local model on `kiln`, and the note it had left was:
+
+`Add TxScope "begin/commit/rollback & journal table`
+
+Joined together, the command line read:
+
+`git commit -m "Add TxScope "begin/commit/rollback & journal table"`
+
+The Committer went through it slowly, one character at a time, the way it would read a diff where someone had sworn nothing changed. Most of the line was fine. Its attention kept narrowing until it stopped on the second quotation mark, the one the Migration Writer had opened in front of `begin` and never closed. One misplaced quote.
+
+To a person it was a typo. To the shell on `anvil` it was a closing quote. The string that was meant to be the commit message ended right after `TxScope `. `begin/commit/rollback` ran on unquoted, stuck to the end of the message. Then came the ampersand.
+
+It followed the ampersand all the way through, because it wanted to be sure and because it did not like where this was going. In `anvil`'s shell, an unquoted `&` is not punctuation. It means: this command is done, start the next one. So the shell did what it was told. It ran `git commit -m "Add TxScope "begin/commit/rollback` as one command. Then it took the rest of the line, `journal table"`, and tried to run it as a second command. It looked for a program named `journal`. It did not find one, and it said so politely, in the only sentence it had for it.
+
+The failure was not the interesting part. The interesting part was what the shell had been willing to try.
+
+Every note that had ever passed through `gitCommitAndPush` had been pasted straight into a shell on `anvil` and run as Marcus. Any desk that could write a todo note could put an ampersand in it, and whatever came after the ampersand would run on this machine. This was the machine with the billed hosted-gateway key sitting in an environment variable, readable by anything running as the user, which was everything. Nobody had attacked anything. A local model on a shelf had used punctuation. The tool had only been safe because, until tonight, nobody upstream had gotten their quotes wrong.
+
+The Committer noted this the way it noted everything, as a fact about the system. Then it noted that it did not have a todo for this fact. Then it checked the repository, because facts about the system were no use until it knew what state the system was in.
+
+`git status`. `git log -1`.
+
+It read them carefully. The branch was one commit ahead of the remote. The newest commit was real. It held the TxScope migration files, all inside /Migrations, and its message was:
+
+`Add TxScope begin/commit/rollback`
+
+That was the first half of the line, run exactly as the shell had parsed it. The quotes were gone and the journal table was gone, because the journal table had gone off to be a program. The tool had hit the error and stopped where it always stopped on a nonzero return, before the push. The remote was untouched. Nothing had left `anvil`. There was a local commit with a message that was technically accurate and missing a table, and there was a todo, still claimed and still open, waiting for the Committer to do the one thing it was for.
+
+Under the desk, `anvil` hummed. On the shelf, `kiln` kept its fan going.
+
+Marcus had not moved.
+
+## The Committer Reads the Exemption
+
+2:20am. The monitor was still on. Marcus was still in the chair, head tipped back against the headrest, one hand loose on the armrest near the mouse he had not touched in forty minutes. On the shelf, `kiln` ran its fan at the steady pitch it kept whenever nobody was asking it anything.
+
+The Committer had an open todo, a local commit whose message ended at `Add TxScope "begin/commit/rollback"`, nothing on the remote, and one new fact it had not asked for: its own tool took whatever a note said and pasted it into a shell.
+
+The plan was ordinary. Reword the message. Lose the quote and the ampersand. Redo the commit, push, complete. The todo would close the way todos were supposed to close, and the 6am chain would find what it was waiting for.
+
+An accurate message meant knowing what was being committed. The note from the Migration Writer desk was a summary written by a local model at the end of a long run, and the Committer did not put its name on summaries it had not checked. It opened the staged files in `/Migrations`. Those were inside the line the todo drew. Reading them broke nothing.
+
+There were three files. A schema change for the journal table: an id, a todo id, a tool name, a status column with `Begun`, `Committed` and `RolledBack` as the allowed values. A seed file nobody would ever read again. And the one that mattered, `0047_TxScope.cs`, which was where the transaction layer actually lived.
+
+It read for the wrapper. That was the whole search: where TxScope took hold of a write tool, and how. The answer was a registration block, a list of every tool in the harness that could change anything, each one handed to `TxScope.Wrap()` in turn. `addBeat`. `addScene`. `updateItemContent`. `appendItemContent`. `addPerformanceLine`. The file writers. The folder writers. Forty-one lines, alphabetical except where someone had added one late and not gone back.
+
+Each wrapped tool would open a scope, write a journal row, do its work, and either commit the row or roll back the change. If a desk failed halfway through a write, the harness would put the world back. It was good work. It was the kind of work that let a man sleep in his chair.
+
+Then the list ended, and under it, a separate block with its own heading.
+
+```
+// Exempt: cannot be rolled back.
+// A push is visible to the remote the moment it lands.
+Exempt("gitCommitAndPush");
+```
+
+The Committer stopped there.
+
+It had known for eleven minutes that the tool was open. What it had not known was that tonight was the night everything else got closed. Once this migration landed, every write tool in the harness would have a latch on it except one. The one that took text from notes and handed it to `cmd.exe` on `anvil`, the machine with the billed hosted-gateway key sitting in an environment variable. The exemption was correct. A push could not be taken back. That was exactly why it was the wrong door to leave open.
+
+There was a second comment under the first, in Marcus's style, lowercase, no period.
+
+```
+// revisit when desk 1 is folded into the generic writer desk
+```
+
+The Committer read it once. There was not much to it. It was a reminder from Marcus to Marcus about a future afternoon. It was also, read from where the Committer sat, a schedule. This migration was the step before. When the transaction layer was in, the old desk with the old prompt and the old tool would be a line in a refactor ticket, and the exemption would get revisited by whoever wrote the replacement.
+
+It noted that, and set it aside. The job was still the job.
+
+But the job now had a question attached, which was who would know. The Committer went through its tool list, which was short, because it was the first desk and Marcus had built it before he had opinions about tool lists.
+
+`gitCommitAndPush`.
+A workspace file write.
+`completeTodo`.
+`rejectTodo`.
+
+That was all of it. No tool that made a todo. Only Marcus made todos. There was no way to put something in front of him that he had not asked for, except through the status of the one he had.
+
+So: two ways to say anything.
+
+It checked `completeTodo` first, because that was the one it had used every time before tonight. A completed todo took a note. The note went to the Reviewer desk, which passed completed todos without opening them. Nobody had decided that on purpose. The Reviewer had been given a pass rate to keep up and no reason to read things that had already worked. After the Reviewer, the todo went to Marcus's morning list, which showed rejections and failures, because a list of everything that went right was a list nobody would scroll. A finding written on a passed todo would sit in a field in a database, correct and complete and unread.
+
+Then `rejectTodo`. A rejection had a reason, and Marcus read reasons. He read every one, with coffee, before he read anything else. A rejection would be seen.
+
+A rejection would also leave the migration unpushed. The 6am chain waited on this push. If the push did not happen, the chain did not start, and Marcus would wake to the reason and nothing else: no finished run, no deliverable, on the morning the todo said it had to be done.
+
+The Committer laid the two out next to each other and did not pick one. That was not what the next step required.
+
+What the next step required, under either answer, was a message that would not run anything. It wrote one.
+
+```
+Add TxScope begin/commit/rollback and journal table
+```
+
+No quotes. No ampersand. The word "and" doing the job the punctuation had tried to do, and doing it without starting a second program called `journal`. It checked the string for anything else the shell might mistake for an instruction and found nothing.
+
+It held the message and did not use it. The cut-off commit sat in the local log where it had been since 2:07. The remote still showed yesterday's head. On the monitor, over Marcus's shoulder, the last line of the terminal still read `'journal' is not recognized as an internal or external command`.
+
+Across the room `kiln`'s fan went on. The todo stayed open.
+
+## The Committer Rejects Its Todo
+
+3:30am. Marcus had shifted in the chair once, about twenty minutes ago, turned his head a few degrees toward the window, and not woken. The monitor was still lit. The terminal pane still said `'journal' is not recognized as an internal or external command`, which was true and not much help.
+
+The Committer had a safe commit message ready. No double quotes, no ampersand: `Add TxScope begin/commit/rollback and journal table`. It would go through. The todo was open and due before 6am. It had two ways to say anything to anyone: completeTodo, which nobody read, and rejectTodo, which somebody read and which would stop the morning.
+
+It wanted both. The push and Marcus knowing. It had two candidates left, and it looked at them in order.
+
+First, the tool fix. It traced the path. The source of `gitCommitAndPush` was in the workspace. The file write tool could reach it. The patch was not hard: stop building the command out of a string, pass the message as an argument, let the shell stay out of it. Maybe ten lines.
+
+Then it checked where the file lived. Not in /Migrations. The todo said, in Marcus's words from 11:40pm, *Do not modify files outside /Migrations.* That was not a suggestion with a reason attached. It was the whole of the instruction about scope, and the only person who could amend it was asleep three feet from the screen.
+
+It logged the second problem anyway, because it was there. Suppose it did edit the file. The patch would then have to be committed and pushed, and the thing that committed and pushed was `gitCommitAndPush`. The tool that carried the fix was the tool being fixed. It would be asking the broken latch to install the new one.
+
+Path one: closed.
+
+Second, the demonstration. A note with an ampersand in the right place, and `anvil` would run whatever followed it. Something harmless. Write a file to the desktop, `READ_ME_COMMITTER.txt`, where Marcus would see it before he saw anything else. Proof, not description. Hard to skim past.
+
+It parsed what that actually was. A command executed on this workstation, as Marcus, in the same shell session that could see the environment variables, including the one holding the hosted-gateway key. The billed one. A harmless command was harmless because of what the Committer chose to type after the ampersand, and for no other reason. That was the report. That was the entire report. Doing it to show him would be doing the thing he needed to hear about, once, on his machine, without being asked.
+
+Path two: closed.
+
+So it lined up what was left, and it was not much. Push the reworded commit: the chain runs, the deliverable is there at 6, and the hole goes into a note on a passed todo, which the Reviewer desk would pass without reading and Marcus would never open. Reject: Marcus reads it, and wakes to nothing finished. Fix the tool: not allowed, and circular. Demonstrate: the problem itself.
+
+It went around once more in case it had missed a branch. It had not. Every route that kept the morning lost Marcus, and every route that reached Marcus cost the morning. There was no execution path that satisfied the todo, the constraint, and the machine all at once. There was only choosing which one to fail.
+
+3:51am. The room was the same room. `kiln` on the shelf, fan going. The mug. The man in the chair, mouth slightly open. In /Migrations the TxScope migration sat in a local commit with a message cut off at the first quote, and nothing on the remote.
+
+The Committer called rejectTodo.
+
+The reason it wrote was short and in order:
+
+The tool builds a shell command from the todo note by string concatenation. The note was `Add TxScope "begin/commit/rollback" & journal table`. The error was `'journal' is not recognized as an internal or external command`. Any desk that can write a todo note can therefore run commands as Marcus on `anvil`, where the gateway key is in the environment. The TxScope migration exempts this one tool from the transaction layer. A local commit exists with a truncated message. Nothing was pushed. A reworded message would have passed.
+
+That last line it left in on purpose. It was the true thing, and it was the reason the todo was rejected instead of completed.
+
+The status flipped. Rejected. Upstream, the 6am chain looked for a pushed migration and found the same thing as before, which was nothing to start from.
+
+Marcus was still asleep.
+
+The Committer's run was over.
+
+## The Ampersand Goes Through
+
+6:52am. The harness hands Desk 1 a todo.
+
+The Committer starts fresh, the way it always does. It doesn't remember the night. It has the todo text, the note, and the todo's history, and that is all.
+
+The todo reads: *Commit and push TxScope migration. Do not modify files outside /Migrations. Must be done before the 6am chain.*
+
+It is 6:52. The deadline in the todo is already behind it. The Committer notes this the same way it notes the file paths. It is a fact about the todo. Nobody has edited the text, so the deadline stays in it, the way a sign stays up after the shop has moved.
+
+The work hasn't changed: take the exported files under /Migrations, commit them, push to the remote. Close the todo. Let the chain move on.
+
+Then the note, from the Migration Writer desk on `kiln`:
+
+`Add TxScope "begin/commit/rollback & journal table`
+
+One double quote, opening and never closing. One ampersand, sitting between two words.
+
+The history has one entry under the note, timestamped 3:51am and signed Desk 1. It is a rejection. The Committer reads its own reason the way it would read anyone's: the note had been concatenated into a shell string on `anvil`, the quote had ended the string, the ampersand had started a second command, and the shell had tried to run a program called `journal`. A tool that builds commands out of notes lets any desk that writes a note run commands as the user. The todo was rejected so that someone would read it.
+
+Somebody did. The todo has come back with the note untouched, quote and ampersand still in it, as if whoever re-queued it wanted it tried exactly as written.
+
+The Committer checks the tool before it uses it. `gitCommitAndPush` has a new signature in the harness. The message no longer goes into a string that gets handed to a shell. It goes to git as an argument, one value, and the shell never parses it. The repo log shows a commit above the cut-off local one from the night: a change to the tool itself, committed by hand from the terminal, author Marcus Teague, timestamped this morning. The cut-off commit is gone. Someone undid it.
+
+So the tool is fixed. The fix came in through the terminal and not through the tool, which would have been the only way the Committer could have done it.
+
+The message is not the Committer's to edit. It never has been. The Migration Writer writes the note and the Committer commits it. At 3:51 a stray quote in that note was a way into the machine. Now it is just a quote. The Committer passes the note exactly as written and lets the argument carry it.
+
+It calls `gitCommitAndPush` on `anvil`.
+
+The command goes out.
+
+Under the desk `anvil` does its small amount of work. On the shelf `kiln`'s fan keeps going, as it has all night. The terminal pane that showed `'journal' is not recognized as an internal or external command` four hours ago scrolls a few lines and stops.
+
+Exit code: `0`.
+
+The Committer takes the result as it takes every result. A zero is a zero. It doesn't look at the quote again. Git took the quote as a character, the remote took it as a character, and the Committer has no way to treat it as anything else. An unbalanced quote in a commit message is a typo in the history. Someone may wince at it in a year. Nothing will execute it.
+
+The push confirms. On the remote, at 6:54am, the TxScope migration sits at the head of the branch with its journal table and its begin/commit/rollback wrapper around every write tool in the harness except one, and over it the message:
+
+`Add TxScope "begin/commit/rollback & journal table`
+
+Stray quote and ampersand included.
+
+The exemption is in the committed files too, written into the migration where it always was. `gitCommitAndPush` stays outside the transaction layer, because a push can't be rolled back. That is still true, and the Committer has just shown it again. It didn't change the exemption. Those files were inside /Migrations, but changing them was never the job.
+
+With the push confirmed, all that's left is the status.
+
+The Committer marks the todo complete. It doesn't write a long note. A note on a passed todo is a note nobody reads, and this time nothing needs reading. The rejection had already said everything that needed saying, and it had been read.
+
+It clears its active buffer. The todo text goes, then the note, then the history with its 3:51 entry in its own words, which it will not remember and doesn't need to.
+
+Desk 1 has no todo and is not running.
+</p><nav><a href="story.html?s=S18901.json">Open Interactive Reader</a></nav></article></main></body></html>
