@@ -62,6 +62,16 @@
       "words": 4804,
       "file": "S18902.json",
       "cover": "media/m18917.png"
+    },
+    {
+      "id": 20824,
+      "name": "Double-Credited Work",
+      "kind": "story",
+      "published": "2026-12-14",
+      "blurb": "It held still and kept its attention on the screen. At the bottom, under the partner directory rows, the crew\u0027s remaining allocation showed as a single line. The line was shorter than at the last\u2026",
+      "words": 3171,
+      "file": "S20824.json",
+      "cover": "media/m21967.jpg"
     }
   ]
 }
